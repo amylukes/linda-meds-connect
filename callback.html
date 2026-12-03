@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mayo Connection</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--muted:#5d5d58;--card:#fff;--line:#deded8;--accent:#1f5fbf}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ededea;--muted:#a6a6a0;--card:#222220;--line:#3a3a37;--accent:#7fb0ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:32px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+code{display:block;word-break:break-all;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:12px 0}
+button,a.btn{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:17px;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;text-decoration:none;margin-top:10px}
+p.small{color:var(--muted);font-size:14px}
+</style></head><body><main><div class="card" id="out">Loading…</div></main>
+<script>
+const q=new URLSearchParams(location.search), out=document.getElementById('out');
+const code=q.get('code'), err=q.get('error');
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if(err){out.innerHTML='<h2>Mayo did not approve the connection</h2><p>'+esc(q.get('error_description')||err)+'</p><p class="small">You can close this page and try again.</p>';}
+else if(code){
+  out.innerHTML='<h2>Almost done</h2><p>Mayo approved the connection. Tap <b>Copy code</b>, then <b>Finish on GitHub</b>, paste it into the box, and tap <b>Run workflow</b>. The code expires in about 5 minutes.</p><code id="c">'+esc(code)+'</code><button id="copy">Copy code</button><a class="btn" href="https://github.com/amylukes/linda-meds/actions/workflows/connect-mayo.yml">Finish on GitHub</a><p class="small">This code works only once, and only together with a key that is locked in the private GitHub account.</p>';
+  document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copied ✓'}catch(_){e.target.textContent='Press and hold the code to copy'}};
+  history.replaceState(null,'',location.pathname);
+} else {out.innerHTML='<h2>Mayo connection</h2><p>This page is used once, after approving the app in Mayo.</p>';}
+</script></body></html>
